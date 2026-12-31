@@ -281,6 +281,11 @@ export function AdminQueue({
                       {s.result}
                     </span>
                   )}
+                  {s.type === "model" && s.game_system_id === "bfg" && (
+                    <span className="font-display text-xs uppercase tracking-widest px-2 py-0.5 border border-blue-700/60 text-blue-200">
+                      Battlefleet Gothic
+                    </span>
+                  )}
                   {s.type === "loremaster" && s.lore_format && (
                     <span className="inline-flex items-center gap-1 rounded-full border border-indigo-700/60 bg-indigo-900/30 px-2 py-0.5 text-xs font-medium text-indigo-200">
                       <span aria-hidden>{s.lore_format === "novel" ? "📕" : "🎧"}</span>

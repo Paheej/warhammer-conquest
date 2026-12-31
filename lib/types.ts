@@ -94,7 +94,11 @@ export type PlanetPoints = {
 };
 
 // Suggested point values per submission type, used in the UI dropdowns
-export const POINT_PRESETS: Record<SubmissionType, { label: string; value: number }[]> = {
+// `bfgLabel` gives a painted preset its Battlefleet Gothic name; presets
+// without one are hidden when the BFG range is selected.
+export type PointPreset = { label: string; value: number; bfgLabel?: string };
+
+export const POINT_PRESETS: Record<SubmissionType, PointPreset[]> = {
   game: [
     { label: "Draw", value: 3 },
     { label: "Loss (fought well)", value: 2 },
@@ -104,12 +108,12 @@ export const POINT_PRESETS: Record<SubmissionType, { label: string; value: numbe
   ],
   model: [
     { label: "Character", value: 4 },
-    { label: "Fireteam (3-5 models)", value: 5 },
-    { label: "Squad (6-10 models)", value: 10 },
-    { label: "Horde (11+ models)", value: 20 },
-    { label: "Vehicle / monster", value: 8 },
-    { label: "Titanic", value: 25 },
-    { label: "Painted Terrain", value: 4 },
+    { label: "Fireteam (3-5 models)", value: 5, bfgLabel: "Attack craft (1-5)" },
+    { label: "Squad (6-10 models)", value: 10, bfgLabel: "Attack craft (6-10)" },
+    { label: "Horde (11+ models)", value: 20, bfgLabel: "Attack craft (11+)" },
+    { label: "Vehicle / monster", value: 8, bfgLabel: "Escort" },
+    { label: "Titanic", value: 25, bfgLabel: "Capital ship" },
+    { label: "Painted Terrain", value: 4, bfgLabel: "Station / defences / terrain" },
   ],
   scribe: [
     { label: "Short vignette (<500 words)", value: 3 },
@@ -125,6 +129,9 @@ export const POINT_PRESETS: Record<SubmissionType, { label: string; value: numbe
     { label: "Large bonus", value: 20 },
   ],
 };
+
+
+export type PaintRange = '40k' | 'bfg';
 
 
 export const GAME_SYSTEMS = {
