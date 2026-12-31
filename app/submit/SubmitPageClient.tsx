@@ -15,11 +15,19 @@ import { uploadImage } from '@/lib/upload-image';
 import { pingAdminsOfSubmission } from '@/lib/notify-admins';
 import BattleSubmitForm from '@/components/BattleSubmitForm';
 import { POINT_PRESETS } from '@/lib/types';
-import type { GameSystemId, LoreFormat } from '@/lib/types';
+import type { GameSystemId, LoreFormat, PaintRange } from '@/lib/types';
 
 function countWords(s: string): number {
   const trimmed = s.trim();
   return trimmed ? trimmed.split(/\s+/).length : 0;
+}
+
+// Same presets and points for both ranges; BFG swaps in its own names.
+function paintPresetsFor(range: PaintRange) {
+  if (range === '40k') return POINT_PRESETS.model;
+  return POINT_PRESETS.model
+    .filter((p) => p.bfgLabel)
+    .map((p) => ({ label: p.bfgLabel!, value: p.value }));
 }
 
 function scribeBracketFor(words: number) {
@@ -127,6 +135,16 @@ function SimpleSubmitForm({
   const initialPreset = kind === 'painted' ? POINT_PRESETS.model[0] : POINT_PRESETS.scribe[0];
   const [points, setPoints] = useState<number>(initialPreset.value);
   const [presetLabel, setPresetLabel] = useState<string>(initialPreset.label);
+  const [paintRange, setPaintRange] = useState<PaintRange>('40k');
+  const paintPresets = paintPresetsFor(paintRange);
+
+  function selectPaintRange(range: PaintRange) {
+    if (range === paintRange) return;
+    setPaintRange(range);
+    const first = paintPresetsFor(range)[0];
+    setPoints(first.value);
+    setPresetLabel(first.label);
+  }
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -175,6 +193,8 @@ function SimpleSubmitForm({
       body:       description.trim() || null,
       image_url:  finalImageUrl,
       points,
+      // Tag painted BFG ships so they can be told apart from 40K models.
+      game_system_id: kind === 'painted' && paintRange === 'bfg' ? 'bfg' : null,
     });
     setSubmitting(false);
     if (err) { setError(err.message); return; }
@@ -228,7 +248,11 @@ function SimpleSubmitForm({
           value={title}
           onChange={(e) => setTitle(e.target.value)}
           className="input w-full"
-          placeholder={kind === 'painted' ? 'Terminator Squad, 3rd Company' : 'The Dirge of Cadia'}
+          placeholder={
+            kind === 'painted'
+              ? paintRange === 'bfg' ? "Lunar-class Cruiser, Emperor's Wrath" : 'Terminator Squad, 3rd Company'
+              : 'The Dirge of Cadia'
+          }
         />
       </label>
 
@@ -276,9 +300,26 @@ function SimpleSubmitForm({
 
       {kind === 'painted' ? (
         <div>
-          <span className="label">Unit Size</span>
+          <span className="label">Range</span>
+          <div className="mt-1 mb-4 grid grid-cols-2 gap-2">
+            {([['40k', 'Warhammer 40K'], ['bfg', 'Battlefleet Gothic']] as const).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => selectPaintRange(id)}
+                className={`rounded border px-3 py-2 text-center text-sm transition-colors hover:border-brass/50 ${
+                  paintRange === id
+                    ? 'border-brass bg-brass/10 text-parchment'
+                    : 'border-brass/20 text-parchment-dim'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <span className="label">{paintRange === 'bfg' ? 'Ship / Craft' : 'Unit Size'}</span>
           <div className="mt-1 grid grid-cols-1 gap-2 sm:grid-cols-2 md:grid-cols-3">
-            {POINT_PRESETS.model.map((opt) => (
+            {paintPresets.map((opt) => (
               <button
                 key={opt.label}
                 type="button"
